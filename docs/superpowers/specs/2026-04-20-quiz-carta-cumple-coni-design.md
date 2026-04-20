@@ -35,7 +35,7 @@ gate → welcome → quiz(N) → transicion → carta → respuestas(opcional)
 
 - **gate** — input de palabra secreta (5 intentos, fallback tras el 5to)
 - **welcome** — saludo personalizado + microcopy con tono romántico-broma + CTA "Empezar"
-- **quiz(N)** — 10 preguntas secuenciales. Cada una: título, hint/subtítulo, textarea, botón "Siguiente", barra de progreso (N/10)
+- **quiz(N)** — 10 preguntas secuenciales. Cada una: título, textarea, botón "Siguiente", barra de progreso (N/10). Sin hints — solo la pregunta y el espacio para responder
 - **transicion** — pausa de ~2s tras Q10 con microcopy "Preparando tu carta..." + dots animados
 - **carta** — sobre rosado animado → apertura → carta desplegada
 - **respuestas** — se monta bajo la carta cuando Coni presiona "Ver mis respuestas"
@@ -52,14 +52,14 @@ app/
 
 app/quiz/
   data.ts               Preguntas, palabra secreta, carta, nombres
-  types.ts              Tipos: Question, Answer, Stage
+  types.ts              Tipos: Question ({ id, title }), Answer, Stage
   useGameState.ts       Hook con máquina de estados + localStorage
   normalizeAnswer.ts    Helper: lowercase + sin acentos + trim
 
 app/quiz/components/
   Gate.tsx              Pantalla de palabra secreta
   Welcome.tsx           Bienvenida con saludo
-  QuestionCard.tsx      Una pregunta (título + hint + textarea + next)
+  QuestionCard.tsx      Una pregunta (título + textarea + next)
   ProgressBar.tsx       N/10 en el top
   LetterReveal.tsx      Sobre animado + apertura
   Letter.tsx            Carta desplegada + botón "Ver mis respuestas"
@@ -101,16 +101,16 @@ export const welcome = {
 };
 
 export const questions: Question[] = [
-  { id: 1,  title: "¿Dónde comenzó nuestra historia?",                                        hint: "El principio de todo." },
-  { id: 2,  title: "¿Qué fue lo primero que pensé de ti?",                                   hint: "Quizás ya lo sepas…" },
-  { id: 3,  title: "¿Cuál fue nuestra primera salida juntos?",                                hint: "Ese recuerdo que no se borra." },
-  { id: 4,  title: "¿Quién dio el primer paso?",                                              hint: "Confiesa 😉" },
-  { id: 5,  title: "¿Cuál ha sido uno de nuestros momentos más felices juntos?",             hint: "El que se te venga a la mente primero." },
-  { id: 6,  title: "¿Qué es algo pequeño que siempre hacemos y nos hace felices?",           hint: "Los detalles íntimos." },
-  { id: 7,  title: "¿En qué momento sentiste que esto era algo especial de verdad?",         hint: "Ese click." },
-  { id: 8,  title: "¿Qué es lo que más amas de nuestra familia?",                            hint: "Tú, yo, y ellas." },
-  { id: 9,  title: "¿Qué crees que nuestras hijas han traído a nuestras vidas?",             hint: "💛" },
-  { id: 10, title: "Si tuvieras que describir nuestra historia en una frase, ¿cuál sería?", hint: "Tú, yo y nuestras hijas." },
+  { id: 1,  title: "¿Dónde comenzó nuestra historia?" },
+  { id: 2,  title: "¿Qué fue lo primero que pensé de ti?" },
+  { id: 3,  title: "¿Cuál fue nuestra primera salida juntos?" },
+  { id: 4,  title: "¿Quién dio el primer paso?" },
+  { id: 5,  title: "¿Cuál ha sido uno de nuestros momentos más felices juntos?" },
+  { id: 6,  title: "¿Qué es algo pequeño que siempre hacemos y nos hace felices?" },
+  { id: 7,  title: "¿En qué momento sentiste que esto era algo especial de verdad?" },
+  { id: 8,  title: "¿Qué es lo que más amas de nuestra familia?" },
+  { id: 9,  title: "¿Qué crees que nuestras hijas han traído a nuestras vidas?" },
+  { id: 10, title: "Si tuvieras que describir nuestra historia en una frase, ¿cuál sería?" },
 ];
 
 export const letter = `[ACA VA CARTA]`;
@@ -149,7 +149,7 @@ type PersistedState = {
 |---------|-----------|----------|
 | Gate fallido | Shake horizontal + contador pulsa en rosa | ~400ms |
 | Avance entre preguntas | Sale izquierda (fade), entra derecha (fade + slide 24px) | ~350ms |
-| Stagger interno de cada pregunta | Título → hint → textarea | 80ms entre cada uno |
+| Stagger interno de cada pregunta | Título → textarea | 80ms entre cada uno |
 | Q10 → carta | Fade a fondo rosa + "Preparando tu carta..." + dots | ~2s |
 | Sobre entrando | Slide up + bounce suave | ~600ms |
 | Sobre idle | Pulse sutil (scale 1 ↔ 1.02) | loop 2s |
@@ -220,7 +220,7 @@ No hay tests automatizados — el proyecto es un regalo de una sola vez, no vale
 - [ ] Coni entra al link, ve el gate con el hint
 - [ ] Puede reintentar hasta 5 veces; tras el 5to la dejamos pasar
 - [ ] Bienvenida muestra su nombre y la broma digital
-- [ ] Las 10 preguntas se muestran en orden, con hint debajo de cada título
+- [ ] Las 10 preguntas se muestran en orden (solo título, sin hint)
 - [ ] Textarea auto-expande, botón "Siguiente" inactivo si está vacía
 - [ ] Tras Q10, transición de ~2s con mensaje de preparación
 - [ ] Aparece sobre rosado, Coni lo toca, se abre, aparece la carta
