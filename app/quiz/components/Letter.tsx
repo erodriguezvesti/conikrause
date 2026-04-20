@@ -15,6 +15,7 @@ export function Letter({ answers }: LetterProps) {
   const [opened, setOpened] = useState(false);
   const [surpriseStarted, setSurpriseStarted] = useState(false);
   const [ticketsRevealed, setTicketsRevealed] = useState(false);
+  const [ticketsFullscreen, setTicketsFullscreen] = useState(false);
   const [showRecap, setShowRecap] = useState(false);
 
   const blockCount = letter.length;
@@ -125,19 +126,35 @@ export function Letter({ answers }: LetterProps) {
               <div className="text-rose-500 text-xs tracking-[0.25em] uppercase text-center pt-2">
                 Tu regalo
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={surprise.tickets.src}
-                alt={surprise.tickets.alt}
-                width={surprise.tickets.width}
-                height={surprise.tickets.height}
-                className="w-full h-auto rounded-2xl"
-              />
+              <button
+                type="button"
+                onClick={() => setTicketsFullscreen(true)}
+                className="group relative rounded-2xl overflow-hidden active:scale-[0.99] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                aria-label="Ver pasajes en pantalla completa"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={surprise.tickets.src}
+                  alt={surprise.tickets.alt}
+                  width={surprise.tickets.width}
+                  height={surprise.tickets.height}
+                  className="w-full h-auto"
+                />
+                <span className="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-1 rounded-full tracking-wider uppercase opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity">
+                  Toca para ampliar
+                </span>
+              </button>
               <figcaption className="text-ink-900 text-base font-[family-name:var(--font-fraunces)] italic text-center pb-1">
                 {surprise.tickets.caption}
               </figcaption>
             </motion.figure>
           )}
+
+          <AnimatePresence>
+            {ticketsFullscreen && (
+              <TicketsLightbox onClose={() => setTicketsFullscreen(false)} />
+            )}
+          </AnimatePresence>
 
           {ticketsRevealed && !showRecap && (
             <motion.button
@@ -163,6 +180,41 @@ export function Letter({ answers }: LetterProps) {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+function TicketsLightbox({ onClose }: { onClose: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Pasajes en pantalla completa"
+      className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        aria-label="Cerrar"
+      >
+        ×
+      </button>
+      <motion.img
+        initial={{ scale: 0.92, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.95, opacity: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        src={surprise.tickets.src}
+        alt={surprise.tickets.alt}
+        onClick={(e) => e.stopPropagation()}
+        className="max-w-full max-h-full w-auto h-auto rounded-xl shadow-2xl"
+      />
+    </motion.div>
   );
 }
 
