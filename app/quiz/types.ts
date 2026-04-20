@@ -3,8 +3,7 @@ export type Stage =
   | "welcome"
   | "quiz"
   | "transition"
-  | "letter"
-  | "answers";
+  | "letter";
 
 export type Question = {
   id: number;

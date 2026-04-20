@@ -1,6 +1,5 @@
 "use client";
 
-import { AnswersRecap } from "./quiz/components/AnswersRecap";
 import { Gate } from "./quiz/components/Gate";
 import { Letter } from "./quiz/components/Letter";
 import { ProgressBar } from "./quiz/components/ProgressBar";
@@ -20,7 +19,6 @@ export default function Home() {
     startQuiz,
     submitAnswer,
     advanceToLetter,
-    showAnswers,
   } = useGameState();
 
   if (!hydrated) {
@@ -55,9 +53,7 @@ export default function Home() {
 
       {state.stage === "transition" && <Transition onComplete={advanceToLetter} />}
 
-      {state.stage === "letter" && <Letter onShowAnswers={showAnswers} />}
-
-      {state.stage === "answers" && <AnswersRecap answers={state.answers} />}
+      {state.stage === "letter" && <Letter answers={state.answers} />}
     </Stage>
   );
 }

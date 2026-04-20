@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { letter, person } from "../data";
+import type { AnswersMap } from "../types";
+import { AnswersRecap } from "./AnswersRecap";
 import { LetterReveal } from "./LetterReveal";
 
 type LetterProps = {
-  onShowAnswers: () => void;
+  answers: AnswersMap;
 };
 
-export function Letter({ onShowAnswers }: LetterProps) {
+export function Letter({ answers }: LetterProps) {
   const [opened, setOpened] = useState(false);
+  const [showRecap, setShowRecap] = useState(false);
 
   const paragraphs = useMemo(
     () =>
@@ -67,15 +70,27 @@ export function Letter({ onShowAnswers }: LetterProps) {
             </motion.div>
           </div>
 
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.15 * paragraphs.length + 0.8 }}
-            onClick={onShowAnswers}
-            className="self-center text-rose-500 text-sm underline underline-offset-4 decoration-rose-300 hover:decoration-rose-500 transition-colors py-2"
-          >
-            Ver mis respuestas
-          </motion.button>
+          {!showRecap && (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.15 * paragraphs.length + 0.8 }}
+              onClick={() => setShowRecap(true)}
+              className="self-center text-rose-500 text-sm underline underline-offset-4 decoration-rose-300 hover:decoration-rose-500 transition-colors py-2"
+            >
+              Ver mis respuestas
+            </motion.button>
+          )}
+
+          {showRecap && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <AnswersRecap answers={answers} />
+            </motion.div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

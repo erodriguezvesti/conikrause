@@ -91,10 +91,6 @@ export function useGameState() {
     setState((prev) => ({ ...prev, stage: "letter" }));
   }, []);
 
-  const showAnswers = useCallback(() => {
-    setState((prev) => ({ ...prev, stage: "answers" }));
-  }, []);
-
   const reset = useCallback(() => {
     setState(INITIAL_STATE);
   }, []);
@@ -107,7 +103,6 @@ export function useGameState() {
     startQuiz,
     submitAnswer,
     advanceToLetter,
-    showAnswers,
     reset,
   };
 }
