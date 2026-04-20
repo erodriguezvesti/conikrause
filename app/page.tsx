@@ -4,6 +4,7 @@ import { Gate } from "./quiz/components/Gate";
 import { ProgressBar } from "./quiz/components/ProgressBar";
 import { QuestionCard } from "./quiz/components/QuestionCard";
 import { Stage } from "./quiz/components/Stage";
+import { Transition } from "./quiz/components/Transition";
 import { Welcome } from "./quiz/components/Welcome";
 import { questions } from "./quiz/data";
 import { useGameState } from "./quiz/useGameState";
@@ -16,6 +17,7 @@ export default function Home() {
     forceUnlockGate,
     startQuiz,
     submitAnswer,
+    advanceToLetter,
   } = useGameState();
 
   if (!hydrated) {
@@ -48,7 +50,11 @@ export default function Home() {
         </div>
       )}
 
-      {["transition", "letter", "answers"].includes(state.stage) && (
+      {state.stage === "transition" && (
+        <Transition onComplete={advanceToLetter} />
+      )}
+
+      {["letter", "answers"].includes(state.stage) && (
         <div className="flex-1 flex items-center justify-center">
           <p className="text-ink-500">Siguiente etapa: {state.stage}</p>
         </div>
