@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AnswersMap, Stage } from "./types";
 import { questions } from "./data";
 
@@ -45,18 +45,17 @@ function saveState(state: PersistedState) {
 
 export function useGameState() {
   const [state, setState] = useState<PersistedState>(INITIAL_STATE);
-  const hydrated = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    if (hydrated.current) return;
-    hydrated.current = true;
     setState(loadState());
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (!hydrated.current) return;
+    if (!hydrated) return;
     saveState(state);
-  }, [state]);
+  }, [state, hydrated]);
 
   const registerGateAttempt = useCallback((success: boolean) => {
     setState((prev) => {
@@ -102,7 +101,7 @@ export function useGameState() {
 
   return {
     state,
-    hydrated: hydrated.current,
+    hydrated,
     registerGateAttempt,
     forceUnlockGate,
     startQuiz,
